@@ -1,0 +1,114 @@
+{% extends 'employees/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your employee management system{% endblock %}
+
+{% block content %}
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+    <div>
+      <div class="stat-value">{{ total_employees }}</div>
+      <div class="stat-label">Total Employees</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="fa-solid fa-sitemap"></i></div>
+    <div>
+      <div class="stat-value">{{ total_departments }}</div>
+      <div class="stat-label">Departments</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa-solid fa-diagram-project"></i></div>
+    <div>
+      <div class="stat-value">{{ total_projects }}</div>
+      <div class="stat-label">Active Projects</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fa-solid fa-calendar-minus"></i></div>
+    <div>
+      <div class="stat-value">{{ pending_leaves }}</div>
+      <div class="stat-label">Pending Leaves</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:22px; margin-bottom:22px;">
+
+  <!-- Recent Employees -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa-solid fa-user-plus" style="color:var(--primary);margin-right:8px;"></i>Recently Joined</span>
+      <a href="{% url 'employee_list' %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Joined</th></tr></thead>
+        <tbody>
+          {% for emp in recent_employees %}
+          <tr>
+            <td><a href="{% url 'employee_detail' emp.pk %}" style="color:var(--primary);font-weight:600;">{{ emp.name }}</a></td>
+            <td>{{ emp.department.department_name|default:"—" }}</td>
+            <td>{{ emp.hire_date|date:"d M Y"|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Leaves -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa-solid fa-calendar-minus" style="color:var(--warning);margin-right:8px;"></i>Recent Leave Requests</span>
+      <a href="{% url 'leave_list' %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Employee</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for leave in recent_leaves %}
+          <tr>
+            <td style="font-weight:600;">{{ leave.employee.name }}</td>
+            <td>{{ leave.leave_type }}</td>
+            <td>
+              {% if leave.status == 'Approved' %}<span class="badge badge-success">{{ leave.status }}</span>
+              {% elif leave.status == 'Rejected' %}<span class="badge badge-danger">{{ leave.status }}</span>
+              {% else %}<span class="badge badge-warning">{{ leave.status }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Department Breakdown -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-sitemap" style="color:var(--primary);margin-right:8px;"></i>Department Breakdown</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Department</th><th>Location</th><th>Headcount</th></tr></thead>
+      <tbody>
+        {% for dept in dept_stats %}
+        <tr>
+          <td style="font-weight:600;">{{ dept.department_name }}</td>
+          <td>{{ dept.location|default:"—" }}</td>
+          <td>
+            <span class="badge badge-info">{{ dept.emp_count }} employees</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

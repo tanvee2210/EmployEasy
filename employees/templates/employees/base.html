@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}EMP Portal{% endblock %} | Employeasy</title>
+  <link rel="stylesheet" href="{% static 'employees/css/style.css' %}"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+  <a href="{% url 'dashboard' %}" class="brand-logo" style="display:flex; align-items:center; justify-content:center; width:100%;">
+    <div style="background:rgba(255,255,255,0.95); border-radius:12px; padding:10px 16px; display:inline-flex; align-items:center; justify-content:center;">
+      <img src="{% static 'employees/css/logo.png' %}" alt="Employeasy" style="width:155px; object-fit:contain;"/>
+    </div>
+  </a>
+</div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Main</div>
+    <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span> Dashboard
+    </a>
+
+    {% if request.user.is_staff %}
+    <div class="nav-section-title">People</div>
+    <a href="{% url 'employee_list' %}" class="nav-item {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-users"></i></span> Employees
+    </a>
+    <a href="{% url 'department_list' %}" class="nav-item {% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-sitemap"></i></span> Departments
+    </a>
+    <div class="nav-section-title">Work</div>
+    <a href="{% url 'project_list' %}" class="nav-item {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-diagram-project"></i></span> Projects
+    </a>
+    <a href="{% url 'employee_project_list' %}" class="nav-item {% if 'employee_project' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-link"></i></span> Assignments
+    </a>
+    <div class="nav-section-title">HR</div>
+    <a href="{% url 'attendance_list' %}" class="nav-item {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-clock"></i></span> Attendance
+    </a>
+    <a href="{% url 'salary_list' %}" class="nav-item {% if 'salary' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span> Salary
+    </a>
+    <a href="{% url 'leave_list' %}" class="nav-item {% if 'leave' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-calendar-minus"></i></span> Leave Requests
+    </a>
+    <a href="{% url 'feedback_list' %}" class="nav-item {% if 'feedback' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-star"></i></span> Feedback
+    </a>
+
+    {% else %}
+    <div class="nav-section-title">My Records</div>
+    <a href="{% url 'my_profile' %}" class="nav-item {% if request.resolver_match.url_name == 'my_profile' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-id-card"></i></span> My Profile
+    </a>
+    <a href="{% url 'my_attendance' %}" class="nav-item {% if request.resolver_match.url_name == 'my_attendance' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-clock"></i></span> My Attendance
+    </a>
+    <a href="{% url 'my_salary' %}" class="nav-item {% if request.resolver_match.url_name == 'my_salary' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span> My Salary
+    </a>
+    <div class="nav-section-title">Actions</div>
+    <a href="{% url 'my_leave' %}" class="nav-item {% if request.resolver_match.url_name == 'my_leave' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-calendar-minus"></i></span> Leave Requests
+    </a>
+    <a href="{% url 'my_feedback' %}" class="nav-item {% if request.resolver_match.url_name == 'my_feedback' %}active{% endif %}">
+      <span class="nav-icon"><i class="fa-solid fa-star"></i></span> Give Feedback
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="#logout-modal" class="nav-item logout-btn">
+      <span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-content">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <p>{% block page_subtitle %}Welcome back{% endblock %}</p>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+        {{ request.user.username }}
+        {% if request.user.is_staff %}<span class="badge badge-info" style="margin-left:6px;font-size:10px;">Admin</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">
+        <i class="fa-solid fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' %}circle-xmark{% else %}circle-info{% endif %}"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<!-- LOGOUT MODAL -->
+<div id="logout-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:white; border-radius:20px; padding:44px 40px; width:400px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <div style="font-size:52px; margin-bottom:16px;">👋</div>
+    <h3 style="font-size:20px; font-weight:800; color:#1e293b; margin-bottom:8px;">Leaving so soon?</h3>
+    <p style="color:#64748b; font-size:14px; margin-bottom:28px;">Are you sure you want to logout of Employeasy?</p>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <a href="#" style="padding:11px 26px; border-radius:10px; border:1.5px solid #e2e8f0; background:white; color:#1e293b; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center;">
+        Cancel
+      </a>
+      <a href="{% url 'logout' %}" style="padding:11px 26px; border-radius:10px; background:#ef4444; color:white; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+        <i class="fa-solid fa-right-from-bracket"></i> Yes, Logout
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'employees/js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+{% extends 'employees/base.html' %}
+{% block title %}{{ emp.name }}{% endblock %}
+{% block page_title %}{{ emp.name }}{% endblock %}
+{% block page_subtitle %}Employee Profile & All Records{% endblock %}
+
+{% block content %}
+<div style="display:flex; gap:10px; margin-bottom:22px;">
+  <a href="{% url 'employee_list' %}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+  <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+</div>
+
+<!-- Profile Card -->
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-id-card" style="color:var(--primary);margin-right:8px;"></i>Employee Profile</span>
+    <span class="badge badge-info">ID: {{ emp.employee_id }}</span>
+  </div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div class="detail-item"><span class="detail-label">Full Name</span><span class="detail-value">{{ emp.name }}</span></div>
+      <div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">{{ emp.email }}</span></div>
+      <div class="detail-item"><span class="detail-label">Phone</span><span class="detail-value">{{ emp.phone|default:"—" }}</span></div>
+      <div class="detail-item"><span class="detail-label">Department</span><span class="detail-value">{{ emp.department.department_name|default:"—" }}</span></div>
+      <div class="detail-item"><span class="detail-label">Location</span><span class="detail-value">{{ emp.department.location|default:"—" }}</span></div>
+      <div class="detail-item"><span class="detail-label">Hire Date</span><span class="detail-value">{{ emp.hire_date|date:"d M Y"|default:"—" }}</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Projects -->
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-diagram-project" style="color:#8b5cf6;margin-right:8px;"></i>Assigned Projects</span>
+    <span class="badge badge-secondary">{{ projects.count }}</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Project</th><th>Start Date</th><th>End Date</th><th>Assigned On</th></tr></thead>
+      <tbody>
+        {% for ep in projects %}
+        <tr>
+          <td style="font-weight:600;">{{ ep.project.project_name }}</td>
+          <td>{{ ep.project.start_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ ep.project.end_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ ep.assigned_date|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" style="color:var(--text-muted);text-align:center;padding:20px;">No projects assigned.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Attendance -->
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-clock" style="color:#22c55e;margin-right:8px;"></i>Recent Attendance</span>
+    <a href="{% url 'attendance_list' %}?emp={{ emp.name }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th></tr></thead>
+      <tbody>
+        {% for a in attendance %}
+        <tr>
+          <td>{{ a.date|date:"d M Y" }}</td>
+          <td>{{ a.check_in|default:"—" }}</td>
+          <td>{{ a.check_out|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="3" style="color:var(--text-muted);text-align:center;padding:20px;">No records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Salary -->
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-indian-rupee-sign" style="color:#f59e0b;margin-right:8px;"></i>Salary Records</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Salary ID</th><th>Amount</th><th>Pay Date</th></tr></thead>
+      <tbody>
+        {% for s in salary %}
+        <tr>
+          <td style="color:var(--text-muted);">{{ s.salary_id }}</td>
+          <td style="font-weight:700;color:var(--success);">₹{{ s.amount }}</td>
+          <td>{{ s.pay_date|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="3" style="color:var(--text-muted);text-align:center;padding:20px;">No records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Leave Requests -->
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-calendar-minus" style="color:#f97316;margin-right:8px;"></i>Leave Requests</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Type</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for l in leaves %}
+        <tr>
+          <td>{{ l.leave_type }}</td>
+          <td>{{ l.start_date|date:"d M Y" }}</td>
+          <td>{{ l.end_date|date:"d M Y" }}</td>
+          <td>
+            {% if l.status == 'Approved' %}<span class="badge badge-success">{{ l.status }}</span>
+            {% elif l.status == 'Rejected' %}<span class="badge badge-danger">{{ l.status }}</span>
+            {% else %}<span class="badge badge-warning">{{ l.status }}</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="4" style="color:var(--text-muted);text-align:center;padding:20px;">No records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Feedback -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-star" style="color:#eab308;margin-right:8px;"></i>Feedback Records</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Manager</th><th>Rating</th><th>Comments</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for f in feedbacks %}
+        <tr>
+          <td style="font-weight:600;">{{ f.manager.name|default:"—" }}</td>
+          <td>
+            <span class="stars">{% for i in "12345" %}{% if forloop.counter <= f.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+          </td>
+          <td>{{ f.comments|default:"—" }}</td>
+          <td>{{ f.feedback_date|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" style="color:var(--text-muted);text-align:center;padding:20px;">No records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

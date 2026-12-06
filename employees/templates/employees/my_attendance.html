@@ -1,0 +1,24 @@
+{% extends 'employees/base.html' %}
+{% block title %}My Attendance{% endblock %}
+{% block page_title %}My Attendance{% endblock %}
+{% block page_subtitle %}Your check-in and check-out records{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><span class="card-title"><i class="fa-solid fa-clock" style="color:var(--success);margin-right:8px;"></i>Attendance Records ({{ records.count }})</span></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.date|date:"d M Y" }}</td>
+          <td>{% if r.check_in %}<span class="badge badge-success">{{ r.check_in }}</span>{% else %}—{% endif %}</td>
+          <td>{% if r.check_out %}<span class="badge badge-info">{{ r.check_out }}</span>{% else %}—{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="3"><div class="empty-state"><div class="empty-icon">🕐</div><p>No records found.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

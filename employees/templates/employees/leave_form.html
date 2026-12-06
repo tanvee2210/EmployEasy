@@ -1,0 +1,64 @@
+{% extends 'employees/base.html' %}
+{% block title %}New Leave Request{% endblock %}
+{% block page_title %}New Leave Request{% endblock %}
+{% block page_subtitle %}Submit a leave application{% endblock %}
+
+{% block content %}
+<div style="max-width:640px;">
+  <a href="{% url 'leave_list' %}" class="btn btn-secondary btn-sm" style="margin-bottom:20px;"><i class="fa-solid fa-arrow-left"></i> Back</a>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa-solid fa-calendar-minus" style="color:var(--primary);margin-right:8px;"></i>Leave Application</span>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">Employee *</label>
+            <select name="employee" class="form-control" required>
+              <option value="">— Select Employee —</option>
+              {% for emp in employees %}
+              <option value="{{ emp.employee_id }}">{{ emp.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Leave Type *</label>
+            <select name="leave_type" class="form-control" required>
+              <option value="">— Select Type —</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Casual Leave">Casual Leave</option>
+              <option value="Medical Leave">Medical Leave</option>
+              <option value="Vacation">Vacation</option>
+              <option value="Maternity Leave">Maternity Leave</option>
+              <option value="Paternity Leave">Paternity Leave</option>
+              <option value="Emergency Leave">Emergency Leave</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-control">
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Start Date *</label>
+            <input type="date" name="start_date" class="form-control" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date *</label>
+            <input type="date" name="end_date" class="form-control" required/>
+          </div>
+        </div>
+        <div style="margin-top:24px; display:flex; gap:10px;">
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Submit</button>
+          <a href="{% url 'leave_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

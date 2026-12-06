@@ -1,0 +1,566 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | Employeasy</title>
+  <link rel="stylesheet" href="{% static 'employees/css/style.css' %}"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: block;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      width: 100vw;
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #0a0f1e;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.4;
+      animation: floatOrb 10s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 550px; height: 550px;
+      background: radial-gradient(circle, #4f46e5, #3730a3);
+      top: -180px; left: -150px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, #0ea5e9, #0284c7);
+      bottom: -150px; right: -100px;
+      animation-delay: 4s;
+    }
+
+    .orb-3 {
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, #8b5cf6, #6d28d9);
+      top: 40%; right: 15%;
+      animation-delay: 2s;
+    }
+
+    .orb-4 {
+      width: 250px; height: 250px;
+      background: radial-gradient(circle, #ec4899, #be185d);
+      bottom: 20%; left: 10%;
+      animation-delay: 6s;
+      opacity: 0.25;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-40px) scale(1.06); }
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      animation: riseDot linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes riseDot {
+      0% { transform: translateY(110vh); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    /* ── ROLE SELECTOR CARD ── */
+    .role-card {
+      position: relative;
+      z-index: 10;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 52px 48px;
+      width: 480px;
+      max-width: 95vw;
+      box-shadow:
+        0 32px 64px rgba(0,0,0,0.5),
+        0 0 120px rgba(79,70,229,0.25);
+      text-align: center;
+    }
+
+    .role-logo {
+      margin-bottom: 32px;
+    }
+
+    .role-logo img {
+      width: 220px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: contrast(1.1) saturate(1.1);
+    }
+
+    .role-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+      margin-bottom: 32px;
+    }
+
+    .role-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .role-subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 32px;
+    }
+
+    .role-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .role-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 28px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+      border: 2px solid transparent;
+    }
+
+    .role-btn-admin {
+      background: linear-gradient(135deg, #f0f4ff, #e8edff);
+      border-color: #c7d2fe;
+      color: #4f46e5;
+    }
+
+    .role-btn-admin:hover {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-color: #4f46e5;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(79,70,229,0.4);
+    }
+
+    .role-btn-employee {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border-color: #bbf7d0;
+      color: #16a34a;
+    }
+
+    .role-btn-employee:hover {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border-color: #16a34a;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(22,163,74,0.4);
+    }
+
+    .role-btn-icon {
+      font-size: 32px;
+    }
+
+    .role-btn-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .role-btn-desc {
+      font-size: 11px;
+      opacity: 0.7;
+      font-weight: 500;
+    }
+
+    /* ── LOGIN CARD ── */
+    .login-card {
+      position: relative;
+      z-index: 10;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 52px 48px;
+      width: 480px;
+      max-width: 95vw;
+      box-shadow:
+        0 32px 64px rgba(0,0,0,0.5),
+        0 0 120px rgba(79,70,229,0.25);
+      display: none;
+    }
+
+    .login-card.active {
+      display: block;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      margin-bottom: 24px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover { color: #1e293b; }
+
+    .login-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .login-header-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .login-header-icon.admin {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      box-shadow: 0 6px 16px rgba(79,70,229,0.4);
+    }
+
+    .login-header-icon.employee {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: white;
+      box-shadow: 0 6px 16px rgba(22,163,74,0.4);
+    }
+
+    .login-header-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .login-header-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 7px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      background: #f8fafc;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: #4f46e5;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(79,70,229,0.08);
+    }
+
+    .form-control::placeholder { color: #cbd5e1; }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      transition: all 0.25s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-login.admin {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      box-shadow: 0 8px 24px rgba(79,70,229,0.4);
+    }
+
+    .btn-login.admin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(79,70,229,0.5);
+    }
+
+    .btn-login.employee {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 8px 24px rgba(22,163,74,0.4);
+    }
+
+    .btn-login.employee:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(22,163,74,0.5);
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #ef4444;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="login-wrapper">
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="dot" style="width:6px;height:6px;left:10%;animation-duration:12s;animation-delay:-2s;"></div>
+  <div class="dot" style="width:4px;height:4px;left:25%;animation-duration:9s;animation-delay:-5s;"></div>
+  <div class="dot" style="width:8px;height:8px;left:40%;animation-duration:14s;animation-delay:-1s;"></div>
+  <div class="dot" style="width:3px;height:3px;left:55%;animation-duration:10s;animation-delay:-7s;"></div>
+  <div class="dot" style="width:5px;height:5px;left:70%;animation-duration:11s;animation-delay:-3s;"></div>
+  <div class="dot" style="width:7px;height:7px;left:85%;animation-duration:13s;animation-delay:-9s;"></div>
+
+  <!-- STEP 1: Role Selector -->
+  <div class="role-card" id="role-selector">
+    <div class="role-logo">
+      <img src="{% static 'employees/css/logo.png' %}" alt="Employeasy"/>
+    </div>
+    <div class="role-divider"></div>
+    <div class="role-title">Welcome to Employeasy</div>
+    <div class="role-subtitle">Please select how you want to sign in</div>
+    <div class="role-buttons">
+      <a class="role-btn role-btn-admin" onclick="showLogin('admin')">
+        <div class="role-btn-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <div>
+          <div class="role-btn-label">Admin</div>
+          <div class="role-btn-desc">Full access</div>
+        </div>
+      </a>
+      <a class="role-btn role-btn-employee" onclick="showLogin('employee')">
+        <div class="role-btn-icon"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <div class="role-btn-label">Employee</div>
+          <div class="role-btn-desc">My portal</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- STEP 2: Login Form -->
+  <div class="login-card" id="login-form">
+
+    <button class="back-btn" onclick="showRoleSelector()">
+      <i class="fa-solid fa-arrow-left"></i> Back
+    </button>
+
+    <div class="login-header">
+      <div class="login-header-icon" id="login-icon">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+      <div>
+        <div class="login-header-title" id="login-title">Admin Login</div>
+        <div class="login-header-sub" id="login-sub">Sign in with your admin credentials</div>
+      </div>
+    </div>
+
+    {% for message in messages %}
+    <div class="alert-error">
+      <i class="fa-solid fa-circle-xmark"></i> {{ message }}
+    </div>
+    {% endfor %}
+
+    <div class="hint-box" id="login-hint">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="hint-text">Use your admin username and password</span>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="login_type" id="login_type" value="admin"/>
+
+      <label class="form-label" id="label-username">Username</label>
+      <div class="input-wrapper">
+        <i class="fa-solid fa-user input-icon"></i>
+        <input type="text" name="username" id="username-input" class="form-control" placeholder="Enter your username" required autofocus/>
+      </div>
+
+      <label class="form-label">Password</label>
+      <div class="input-wrapper">
+        <i class="fa-solid fa-lock input-icon"></i>
+        <input type="password" name="password" class="form-control" placeholder="Enter your password" required/>
+      </div>
+
+      <button type="submit" class="btn-login admin" id="login-btn">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span id="btn-text">Sign In as Admin</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <i class="fa-solid fa-shield-halved"></i>
+      Secured access — authorized personnel only
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function showLogin(role) {
+    document.getElementById('role-selector').style.display = 'none';
+    document.getElementById('login-form').classList.add('active');
+
+    const icon = document.getElementById('login-icon');
+    const title = document.getElementById('login-title');
+    const sub = document.getElementById('login-sub');
+    const hint = document.getElementById('hint-text');
+    const btn = document.getElementById('login-btn');
+    const btnText = document.getElementById('btn-text');
+    const loginType = document.getElementById('login_type');
+    const labelUsername = document.getElementById('label-username');
+    const usernameInput = document.getElementById('username-input');
+
+    if (role === 'admin') {
+      icon.className = 'login-header-icon admin';
+      icon.innerHTML = '<i class="fa-solid fa-user-shield"></i>';
+      title.textContent = 'Admin Login';
+      sub.textContent = 'Sign in with your admin credentials';
+      hint.textContent = 'Use your admin username and password';
+      btn.className = 'btn-login admin';
+      btnText.textContent = 'Sign In as Admin';
+      loginType.value = 'admin';
+      labelUsername.textContent = 'Username';
+      usernameInput.placeholder = 'Enter your username';
+    } else {
+      icon.className = 'login-header-icon employee';
+      icon.innerHTML = '<i class="fa-solid fa-user"></i>';
+      title.textContent = 'Employee Login';
+      sub.textContent = 'Sign in with your employee credentials';
+      hint.textContent = 'Username: your email | Password: your phone number';
+      btn.className = 'btn-login employee';
+      btnText.textContent = 'Sign In as Employee';
+      loginType.value = 'employee';
+      labelUsername.textContent = 'Email Address';
+      usernameInput.placeholder = 'Enter your email address';
+    }
+  }
+
+  function showRoleSelector() {
+    document.getElementById('role-selector').style.display = 'block';
+    document.getElementById('login-form').classList.remove('active');
+  }
+
+  // If there's an error message, show the login form directly
+  {% if messages %}
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('role-selector').style.display = 'none';
+    document.getElementById('login-form').classList.add('active');
+  });
+  {% endif %}
+</script>
+
+</body>
+</html>

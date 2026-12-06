@@ -1,0 +1,41 @@
+{% extends 'employees/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}Your personal details{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa-solid fa-id-card" style="color:var(--primary);margin-right:8px;"></i>Personal Information</span>
+    <span class="badge badge-info">ID: {{ emp.employee_id }}</span>
+  </div>
+  <div class="card-body">
+    <div class="detail-grid">
+      <div class="detail-item"><span class="detail-label">Full Name</span><span class="detail-value">{{ emp.name }}</span></div>
+      <div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">{{ emp.email }}</span></div>
+      <div class="detail-item"><span class="detail-label">Phone</span><span class="detail-value">{{ emp.phone|default:"—" }}</span></div>
+      <div class="detail-item"><span class="detail-label">Department</span><span class="detail-value">{{ emp.department.department_name|default:"—" }}</span></div>
+      <div class="detail-item"><span class="detail-label">Location</span><span class="detail-value">{{ emp.department.location|default:"—" }}</span></div>
+      <div class="detail-item"><span class="detail-label">Hire Date</span><span class="detail-value">{{ emp.hire_date|date:"d M Y"|default:"—" }}</span></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><span class="card-title"><i class="fa-solid fa-diagram-project" style="color:#8b5cf6;margin-right:8px;"></i>Assigned Projects</span></div>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Project</th><th>Start</th><th>End</th><th>Assigned On</th></tr></thead>
+      <tbody>
+        {% for ep in projects %}
+        <tr>
+          <td style="font-weight:600;">{{ ep.project.project_name }}</td>
+          <td>{{ ep.project.start_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ ep.project.end_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ ep.assigned_date|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No projects assigned.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

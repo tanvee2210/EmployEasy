@@ -1,0 +1,64 @@
+{% extends 'employees/base.html' %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block page_subtitle %}Manage all employee records{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div></div>
+  <a href="{% url 'employee_add' %}" class="btn btn-primary">
+    <i class="fa-solid fa-user-plus"></i> Add Employee
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">All Employees ({{ employees.count }})</span>
+    <form method="GET" class="search-bar">
+      <input type="text" name="q" class="form-control" placeholder="Search by name..." value="{{ q }}"/>
+      <select name="dept" class="form-control" style="max-width:180px;">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.department_id }}" {% if dept_filter == d.department_id|stringformat:"s" %}selected{% endif %}>{{ d.department_name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-search"></i></button>
+      {% if q or dept_filter %}<a href="{% url 'employee_list' %}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Email</th><th>Phone</th>
+          <th>Department</th><th>Hire Date</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td style="color:var(--text-muted);">{{ emp.employee_id }}</td>
+          <td><a href="{% url 'employee_detail' emp.pk %}" style="color:var(--primary);font-weight:600;">{{ emp.name }}</a></td>
+          <td>{{ emp.email }}</td>
+          <td>{{ emp.phone|default:"—" }}</td>
+          <td>
+            {% if emp.department %}
+            <span class="badge badge-info">{{ emp.department.department_name }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ emp.hire_date|date:"d M Y"|default:"—" }}</td>
+          <td>
+            <a href="{% url 'employee_detail' emp.pk %}" class="btn btn-secondary btn-sm btn-icon" title="View"><i class="fa-solid fa-eye"></i></a>
+            <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-primary btn-sm btn-icon" title="Edit"><i class="fa-solid fa-pen"></i></a>
+            <a href="{% url 'employee_delete' emp.pk %}" class="btn btn-danger btn-sm btn-icon" title="Delete"><i class="fa-solid fa-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👤</div><p>No employees found.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

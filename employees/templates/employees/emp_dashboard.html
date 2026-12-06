@@ -1,0 +1,67 @@
+{% extends 'employees/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}Welcome, {{ emp.name }}{% endblock %}
+{% block page_subtitle %}Your personal employee portal{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fa-solid fa-id-card"></i></div>
+    <div><div class="stat-value">{{ emp.employee_id }}</div><div class="stat-label">Employee ID</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="fa-solid fa-sitemap"></i></div>
+    <div><div class="stat-value" style="font-size:16px;">{{ emp.department.department_name|default:"—" }}</div><div class="stat-label">Department</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa-solid fa-calendar-check"></i></div>
+    <div><div class="stat-value" style="font-size:16px;">{{ emp.hire_date|date:"d M Y"|default:"—" }}</div><div class="stat-label">Joined On</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fa-solid fa-location-dot"></i></div>
+    <div><div class="stat-value" style="font-size:16px;">{{ emp.department.location|default:"—" }}</div><div class="stat-label">Location</div></div>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa-solid fa-paper-plane" style="color:var(--primary);margin-right:8px;"></i>Quick Leave Request</span>
+      <a href="{% url 'my_leave' %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{% url 'my_leave' %}">
+        {% csrf_token %}
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label">Leave Type</label>
+          <select name="leave_type" class="form-control" required>
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Casual Leave">Casual Leave</option>
+            <option value="Medical Leave">Medical Leave</option>
+            <option value="Vacation">Vacation</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div class="form-group"><label class="form-label">From</label><input type="date" name="start_date" class="form-control" required/></div>
+          <div class="form-group"><label class="form-label">To</label><input type="date" name="end_date" class="form-control" required/></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fa-solid fa-paper-plane"></i> Submit</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa-solid fa-diagram-project" style="color:#8b5cf6;margin-right:8px;"></i>My Projects</span>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Project</th><th>Assigned</th></tr></thead>
+        <tbody>
+          {% for ep in projects %}
+          <tr><td style="font-weight:600;">{{ ep.project.project_name }}</td><td>{{ ep.assigned_date|date:"d M Y"|default:"—" }}</td></tr>
+          {% empty %}<tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:20px;">No projects assigned.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

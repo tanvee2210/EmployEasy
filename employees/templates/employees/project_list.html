@@ -1,0 +1,39 @@
+{% extends 'employees/base.html' %}
+{% block title %}Projects{% endblock %}
+{% block page_title %}Projects{% endblock %}
+{% block page_subtitle %}Manage all company projects{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div></div>
+  <a href="{% url 'project_add' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Add Project
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">All Projects ({{ projects.count }})</span>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Project Name</th><th>Start Date</th><th>End Date</th><th>Assigned Employees</th></tr>
+      </thead>
+      <tbody>
+        {% for proj in projects %}
+        <tr>
+          <td style="color:var(--text-muted);">{{ proj.project_id }}</td>
+          <td style="font-weight:600;">{{ proj.project_name }}</td>
+          <td>{{ proj.start_date|date:"d M Y"|default:"—" }}</td>
+          <td>{{ proj.end_date|date:"d M Y"|default:"—" }}</td>
+          <td><span class="badge badge-info">{{ proj.emp_count }} assigned</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📁</div><p>No projects found.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

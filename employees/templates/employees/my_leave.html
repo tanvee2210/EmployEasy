@@ -1,0 +1,49 @@
+{% extends 'employees/base.html' %}
+{% block title %}My Leave{% endblock %}
+{% block page_title %}Leave Requests{% endblock %}
+{% block page_subtitle %}Apply for leave and track your requests{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:360px 1fr;gap:22px;align-items:start;">
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-paper-plane" style="color:var(--primary);margin-right:8px;"></i>Apply for Leave</span></div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Leave Type *</label>
+          <select name="leave_type" class="form-control" required>
+            <option value="">— Select Type —</option>
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Casual Leave">Casual Leave</option>
+            <option value="Medical Leave">Medical Leave</option>
+            <option value="Vacation">Vacation</option>
+            <option value="Emergency Leave">Emergency Leave</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;"><label class="form-label">Start Date *</label><input type="date" name="start_date" class="form-control" required/></div>
+        <div class="form-group" style="margin-bottom:20px;"><label class="form-label">End Date *</label><input type="date" name="end_date" class="form-control" required/></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fa-solid fa-paper-plane"></i> Submit Request</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-calendar-minus" style="color:var(--warning);margin-right:8px;"></i>My Leave History ({{ records.count }})</span></div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Type</th><th>From</th><th>To</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>{{ r.leave_type }}</td>
+            <td>{{ r.start_date|date:"d M Y" }}</td>
+            <td>{{ r.end_date|date:"d M Y" }}</td>
+            <td>{% if r.status == 'Approved' %}<span class="badge badge-success">{{ r.status }}</span>{% elif r.status == 'Rejected' %}<span class="badge badge-danger">{{ r.status }}</span>{% else %}<span class="badge badge-warning">{{ r.status }}</span>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📅</div><p>No requests yet.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

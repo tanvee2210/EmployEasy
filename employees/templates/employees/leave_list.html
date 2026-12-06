@@ -1,0 +1,67 @@
+{% extends 'employees/base.html' %}
+{% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Requests{% endblock %}
+{% block page_subtitle %}Manage and approve employee leave requests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div></div>
+  <a href="{% url 'leave_add' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> New Leave Request
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Leave Requests ({{ records.count }})</span>
+    <form method="GET" class="search-bar">
+      <select name="status" class="form-control" style="max-width:180px;">
+        <option value="">All Statuses</option>
+        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+        <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-filter"></i></button>
+      {% if status_filter %}<a href="{% url 'leave_list' %}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Status</th><th>Update</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td style="color:var(--text-muted);">{{ r.leave_id }}</td>
+          <td>
+            <a href="{% url 'employee_detail' r.employee.pk %}" style="color:var(--primary);font-weight:600;">{{ r.employee.name }}</a>
+          </td>
+          <td>{{ r.leave_type }}</td>
+          <td>{{ r.start_date|date:"d M Y" }}</td>
+          <td>{{ r.end_date|date:"d M Y" }}</td>
+          <td>
+            {% if r.status == 'Approved' %}<span class="badge badge-success">{{ r.status }}</span>
+            {% elif r.status == 'Rejected' %}<span class="badge badge-danger">{{ r.status }}</span>
+            {% else %}<span class="badge badge-warning">{{ r.status }}</span>{% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{% url 'leave_update_status' r.pk %}" style="display:flex; gap:6px; align-items:center;">
+              {% csrf_token %}
+              <select name="status" class="form-control" style="padding:5px 8px; font-size:12px; width:110px;">
+                <option value="Pending" {% if r.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Approved" {% if r.status == 'Approved' %}selected{% endif %}>Approved</option>
+                <option value="Rejected" {% if r.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+              </select>
+              <button type="submit" class="btn btn-success btn-sm btn-icon" title="Update"><i class="fa-solid fa-check"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📅</div><p>No leave requests found.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
