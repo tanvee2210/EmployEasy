@@ -1,0 +1,923 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Employeasy | Modern Employee &amp; HR Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-dark: #0a0f1e;
+      --bg-surface: #111827;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --sky: #0ea5e9;
+      --green: #16a34a;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ── BACKGROUND AMBIENCE ── */
+    .bg-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.35;
+      animation: floatOrb 12s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, #4f46e5, #3730a3);
+      top: -160px; left: -120px;
+    }
+
+    .orb-2 {
+      width: 440px; height: 440px;
+      background: radial-gradient(circle, #0ea5e9, #0284c7);
+      bottom: -140px; right: -100px;
+      animation-delay: 4s;
+    }
+
+    .orb-3 {
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, #8b5cf6, #6d28d9);
+      top: 35%; right: 18%;
+      animation-delay: 2s;
+      opacity: 0.25;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 15, 30, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand-pill {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 10px;
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-pill img {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-ghost {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-lg {
+      padding: 14px 26px;
+      font-size: 15px;
+      border-radius: 12px;
+    }
+
+    /* ── MAIN CONTAINER ── */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ── HERO SECTION ── */
+    .hero {
+      padding: 84px 0 72px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      color: #c7d2fe;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 17px;
+      color: #cbd5e1;
+      max-width: 560px;
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .hero-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .hero-highlight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .hero-highlight i {
+      color: #38bdf8;
+    }
+
+    /* ── HERO PREVIEW CARD ── */
+    .preview-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.45),
+        0 0 90px rgba(79, 70, 229, 0.22);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .preview-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .preview-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .preview-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .portal-mini {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .portal-mini-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .portal-mini-icon.admin {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    .portal-mini-icon.emp {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .portal-mini h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .portal-mini p {
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .preview-btn {
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .preview-btn-signin {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .preview-btn-signin:hover {
+      background: #e0e7ff;
+    }
+
+    .preview-btn-register {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+    }
+
+    .preview-btn-register:hover {
+      opacity: 0.94;
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      padding: 68px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 48px;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #818cf8;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-size: 15.5px;
+      color: #94a3b8;
+    }
+
+    /* ── FEATURES GRID ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px;
+      transition: transform 0.25s, border-color 0.25s, background 0.25s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(129, 140, 248, 0.4);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .feature-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      margin-bottom: 18px;
+      background: rgba(79, 70, 229, 0.18);
+      color: #a5b4fc;
+    }
+
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    /* ── PORTALS COMPARISON ── */
+    .portals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+    }
+
+    .portal-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 22px;
+      padding: 36px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .portal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .portal-tag.admin {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .portal-tag.employee {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .portal-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .portal-card > p {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    .portal-list {
+      list-style: none;
+      margin-bottom: 24px;
+    }
+
+    .portal-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    .portal-list li i {
+      color: #4f46e5;
+      font-size: 13px;
+    }
+
+    .portal-card.emp-card .portal-list li i {
+      color: #16a34a;
+    }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.25), rgba(14, 165, 233, 0.18));
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 24px;
+      padding: 48px 40px;
+      text-align: center;
+      margin: 24px 0 64px;
+    }
+
+    .cta-banner h2 {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .cta-banner p {
+      font-size: 15.5px;
+      color: #cbd5e1;
+      max-width: 560px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-banner-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--border-subtle);
+      padding: 28px 0;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 22px;
+    }
+
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 54px 0 44px;
+        gap: 36px;
+      }
+      .hero-title {
+        font-size: 36px;
+      }
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .portals-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-container {
+        padding: 12px 18px;
+      }
+      .container {
+        padding: 0 18px;
+      }
+      .btn {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-backdrop">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-container">
+    <a href="{% url 'home' %}" class="nav-brand">
+      <span class="brand-pill">
+        <img src="{% static 'employees/css/logo.png' %}" alt="Employeasy"/>
+      </span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#portals">Portals</a>
+      <a href="#get-started">Get Started</a>
+    </nav>
+
+    <div class="nav-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">
+          <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+        <a href="{% url 'logout' %}" class="btn btn-ghost">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-ghost">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </a>
+        <a href="{% url 'register' %}" class="btn btn-primary">
+          <i class="fa-solid fa-user-plus"></i> Register
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<main class="container">
+  <section class="hero">
+    <div>
+      <div class="hero-badge">
+        <i class="fa-solid fa-sparkles"></i>
+        Workforce &amp; HR Management Platform
+      </div>
+      <h1 class="hero-title">
+        Manage your entire workforce with <span>clarity and speed.</span>
+      </h1>
+      <p class="hero-desc">
+        <strong>Employeasy</strong> brings employee records, department organization, project assignments,
+        daily attendance, payroll tracking, leave approvals, and performance feedback together in one
+        clean, role-based workspace built for both HR administrators and team members.
+      </p>
+
+      <div class="hero-cta">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-gauge-high"></i> Open Dashboard
+          </a>
+        {% else %}
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-user-plus"></i> Register as Employee
+          </a>
+          <a href="{% url 'login' %}" class="btn btn-ghost btn-lg">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="hero-highlights">
+        <div class="hero-highlight">
+          <i class="fa-solid fa-circle-check"></i> Role-Based Access
+        </div>
+        <div class="hero-highlight">
+          <i class="fa-solid fa-circle-check"></i> Instant Self-Service
+        </div>
+        <div class="hero-highlight">
+          <i class="fa-solid fa-circle-check"></i> Unified HR Records
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-header">
+        <span class="preview-title">Employeasy Workspace</span>
+        <span class="preview-status">
+          <span class="preview-status-dot"></span> Portal Ready
+        </span>
+      </div>
+
+      <div class="portal-mini">
+        <div class="portal-mini-icon admin">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div>
+          <h4>Admin &amp; HR Control Center</h4>
+          <p>Manage employees, departments, projects, attendance logs, salaries, and leave approvals.</p>
+        </div>
+      </div>
+
+      <div class="portal-mini">
+        <div class="portal-mini-icon emp">
+          <i class="fa-solid fa-id-badge"></i>
+        </div>
+        <div>
+          <h4>Employee Self-Service Portal</h4>
+          <p>View your profile, check attendance &amp; salary records, request leave, and share feedback.</p>
+        </div>
+      </div>
+
+      <div class="preview-actions">
+        <a href="{% url 'login' %}" class="preview-btn preview-btn-signin">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </a>
+        <a href="{% url 'register' %}" class="preview-btn preview-btn-register">
+          <i class="fa-solid fa-user-plus"></i> Register
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-header">
+      <div class="section-kicker">Everything In One Place</div>
+      <h2 class="section-title">Built for day-to-day team operations</h2>
+      <p class="section-subtitle">
+        Streamline HR workflows and give employees transparent access to their records without juggling spreadsheets.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
+        <h3>Employee Directory</h3>
+        <p>Maintain complete employee profiles, contact information, hire dates, and department assignments with instant filtering.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-clock"></i></div>
+        <h3>Attendance Tracking</h3>
+        <p>Log daily check-in and check-out times cleanly and let employees inspect their attendance history anytime.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        <h3>Salary &amp; Payroll</h3>
+        <p>Record salary payouts with pay dates and give staff clear visibility into their compensation history.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
+        <h3>Leave Management</h3>
+        <p>Employees submit leave requests in seconds while administrators approve or reject requests from a central queue.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-diagram-project"></i></div>
+        <h3>Projects &amp; Assignments</h3>
+        <p>Organize active initiatives with timelines and assign employees to projects across departments.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-star"></i></div>
+        <h3>Performance Feedback</h3>
+        <p>Track structured ratings and manager comments to support continuous growth and team recognition.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTALS -->
+  <section class="section" id="portals">
+    <div class="section-header">
+      <div class="section-kicker">Dedicated Experiences</div>
+      <h2 class="section-title">Two tailored portals, one unified system</h2>
+      <p class="section-subtitle">
+        Choose the portal that matches your role when signing in, or register as a new employee in seconds.
+      </p>
+    </div>
+
+    <div class="portals-grid">
+      <div class="portal-card">
+        <span class="portal-tag admin">
+          <i class="fa-solid fa-user-shield"></i> Admin Portal
+        </span>
+        <h3>Full Organization Oversight</h3>
+        <p>Designed for HR teams and administrators managing company-wide operations.</p>
+        <ul class="portal-list">
+          <li><i class="fa-solid fa-check"></i> Add, edit, search, and manage employee records</li>
+          <li><i class="fa-solid fa-check"></i> Organize departments, projects, and assignments</li>
+          <li><i class="fa-solid fa-check"></i> Record attendance, payroll, and review leave requests</li>
+        </ul>
+        <a href="{% url 'login' %}" class="btn btn-primary">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In as Admin
+        </a>
+      </div>
+
+      <div class="portal-card emp-card">
+        <span class="portal-tag employee">
+          <i class="fa-solid fa-user"></i> Employee Portal
+        </span>
+        <h3>Personal Self-Service</h3>
+        <p>Gives every employee secure, instant access to their own workplace information.</p>
+        <ul class="portal-list">
+          <li><i class="fa-solid fa-check"></i> View personal profile, department, and assigned projects</li>
+          <li><i class="fa-solid fa-check"></i> Check attendance logs and salary payout history</li>
+          <li><i class="fa-solid fa-check"></i> Submit leave requests and feedback online</li>
+        </ul>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{% url 'login' %}" class="btn" style="background:#16a34a; color:white;">
+            <i class="fa-solid fa-right-to-bracket"></i> Employee Sign In
+          </a>
+          <a href="{% url 'register' %}" class="btn" style="background:#f1f5f9; color:#1e293b; border-color:#e2e8f0;">
+            <i class="fa-solid fa-user-plus"></i> Register
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner" id="get-started">
+    <h2>Ready to get started with Employeasy?</h2>
+    <p>
+      Create your employee account in seconds or sign in with your existing Admin or Employee credentials.
+    </p>
+    <div class="cta-banner-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-gauge-high"></i> Go to Dashboard
+        </a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-ghost btn-lg">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </a>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <span>&copy; 2026 Employeasy. Employee &amp; HR Management Portal.</span>
+    <div class="footer-links">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'login' %}">Sign In</a>
+      <a href="{% url 'register' %}">Register</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

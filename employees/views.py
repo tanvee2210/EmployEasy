@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Count, Avg
 from django.contrib.auth.models import User
+from django.utils import timezone
 from .models import Employee, Department, Project, EmployeeProject, Attendance, Salary, LeaveRequest, Feedback
 
 def get_employee_from_user(user):
@@ -14,6 +15,68 @@ def get_employee_from_user(user):
 
 
 # ─── AUTH ─────────────────────────────────────────────────────────────────────
+
+def landing_view(request):
+    """Render the public Employeasy landing page."""
+    return render(request, 'employees/landing.html')
+
+
+def register_view(request):
+    """Register a new employee user account and sign them in."""
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    departments = Department.objects.all().order_by('department_name')
+    form_data = {}
+    error = None
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        phone = request.POST.get('phone', '').strip()
+        dept_id = request.POST.get('department') or ''
+        password = request.POST.get('password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        form_data = {
+            'name': name,
+            'email': email,
+            'phone': phone,
+            'department': dept_id,
+        }
+
+        if not name or not email or not password or not confirm_password:
+            error = 'Please fill in all required fields.'
+        elif password != confirm_password:
+            error = 'Passwords do not match.'
+        elif len(password) < 6:
+            error = 'Password must be at least 6 characters long.'
+        elif User.objects.filter(username__iexact=email).exists() or Employee.objects.filter(email__iexact=email).exists():
+            error = 'An account with this email already exists. Please sign in instead.'
+        else:
+            dept = Department.objects.filter(pk=dept_id).first() if dept_id else None
+            Employee.objects.create(
+                name=name,
+                email=email,
+                phone=phone or None,
+                hire_date=timezone.localdate(),
+                department=dept,
+            )
+            user = User.objects.create_user(
+                username=email,
+                email=email,
+                password=password,
+                is_staff=False,
+            )
+            login(request, user)
+            messages.success(request, f'Welcome to Employeasy, {name}! Your account has been created.')
+            return redirect('dashboard')
+
+    return render(request, 'employees/register.html', {
+        'departments': departments,
+        'form_data': form_data,
+        'error': error,
+    })
+
 
 def login_view(request):
     if request.user.is_authenticated:
